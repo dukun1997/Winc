@@ -1,0 +1,107 @@
+crates/winc-keymap/src/action/list.rs
+  s_5a800d5bce0326::t_cafccd8627bfaf 61
+crates/winc-config/src/config.rs
+  s_5a800d5bce0326::t_b940a18e2982d5 571-574
+  s_5a800d5bce0326::t_bdd9e9dbba9838 45-46
+crates/winc-layout/src/settings/controls.rs
+  s_5a800d5bce0326::t_31e990de555f96 45-48
+  s_5a800d5bce0326::t_e65c02b66f2fd3 18
+  s_5a800d5bce0326::t_cd2e4ea229f6ab 268
+crates/winc-keymap/src/action/english.rs
+  s_5a800d5bce0326::t_d0b067f1263b98 425
+  s_5a800d5bce0326::t_f75a34e45bcd41 250
+crates/winc-i18n/locales/en-US/commands.ftl
+  s_5a800d5bce0326::t_ca2c4b78b689da 250
+crates/winc-config/src/lib.rs
+  s_5a800d5bce0326::t_568505423feda1 26-27
+  s_5a800d5bce0326::t_63f024d427211e 24-25
+crates/winc-i18n/locales/en-US/settings.ftl
+  s_5a800d5bce0326::t_de012781204ca0 453-454
+crates/winc-app/src/view/settings.rs
+  s_5a800d5bce0326::t_441cb39283e87d 1104-1107
+crates/winc-config/src/config/tests.rs
+  s_5a800d5bce0326::t_540494a01716a4 131,134-135,138
+  s_5a800d5bce0326::t_f471658aa10711 127,133,136-137
+crates/winc-app/src/app/settings/fields.rs
+  s_5a800d5bce0326::t_3d9c2be5f880db 202-203
+  s_5a800d5bce0326::t_97ee84ec5aef03 262,271
+  s_5a800d5bce0326::t_129da853e22341 34
+  s_5a800d5bce0326::t_3899d2a3cf2982 49
+crates/winc-app/src/app/input/actions.rs
+  s_5a800d5bce0326::t_11560ded6444ab 582
+crates/winc-app/src/app/workspace/search_dialog.rs
+  s_5a800d5bce0326::t_61fed1dc2f561d 417-420,431-446,448,461
+  s_5a800d5bce0326::t_3db8c39c51fb06 156-163
+  s_5a800d5bce0326::t_1454017221352d 155
+  s_5a800d5bce0326::t_668282cbe36efe 344
+  s_5a800d5bce0326::t_50cf2a5fbbfeee 179-180
+  s_5a800d5bce0326::t_9362dc8fea3e0e 399,402,413,421-430,447,449-460,462-489,491,493,497-498,500-501,506-508
+  s_5a800d5bce0326::t_78591da3c0ebab 384
+  s_5a800d5bce0326::t_9c18e6897b30a5 490,492,495-496,499
+  s_5a800d5bce0326::t_a3f9ff45f5b915 502-505
+  s_5a800d5bce0326::t_0da3df0b11aa39 512,514-516
+  s_5a800d5bce0326::t_f33cbb031581fe 494
+  s_5a800d5bce0326::t_be86d5324bf328 509
+crates/winc-app/src/app/workspace/search_dialog/session.rs
+  s_5a800d5bce0326::t_02e0e2887ded55 36-41,44-47
+  s_5a800d5bce0326::t_c08fc8a4b9f109 74
+crates/winc-app/src/app/plugins/code/commands.rs
+  s_5a800d5bce0326::t_da68789f9e1c72 166
+crates/winc-keymap/src/action/group.rs
+  s_5a800d5bce0326::t_ccfaf1000f9824 226-227
+crates/winc-keymap/src/tests.rs
+  s_5a800d5bce0326::t_ef35321d529a86 208-237
+crates/winc-app/src/app/snapshot/workspace/search_dialog.rs
+  s_5a800d5bce0326::t_4a9831dd2477a2 61-64,66,73,105-108,140-190,199-202
+  s_5a800d5bce0326::t_97dc73ac87d90c 53-60,65,67-72,74-75
+  s_5a800d5bce0326::t_e07b950f2412ba 76-104,109-139,191,203-205
+  s_5a800d5bce0326::t_be5cc7165b6b33 192-198
+crates/winc-layout/src/settings/descriptions.rs
+  s_5a800d5bce0326::t_d2872e3b73e515 50
+crates/winc-i18n/locales/zh-CN/settings.ftl
+  s_5a800d5bce0326::t_f8754ac3ac0052 450-451
+crates/winc-layout/src/settings/pages.rs
+  s_5a800d5bce0326::t_9182573a5803d0 382-385
+  s_5a800d5bce0326::t_6326f3e23ad3b9 774
+crates/winc-layout/src/settings.rs
+  s_5a800d5bce0326::t_b43bf60da4131b 447-448
+crates/winc-i18n/locales/zh-CN/commands.ftl
+  s_5a800d5bce0326::t_8c5440b1ad4d40 250
+crates/winc-layout/src/settings/names.rs
+  s_5a800d5bce0326::t_1b2feb200fc364 87
+  s_5a800d5bce0326::t_fa117789ccc6e4 307
+crates/winc-keymap/src/presets.rs
+  s_5a800d5bce0326::t_c3b78d9ebdd765 518
+crates/winc-keymap/src/action/pinyin.rs
+  s_5a800d5bce0326::t_131557cb113732 279
+crates/winc-keymap/src/action.rs
+  s_5a800d5bce0326::t_5f395d320295db 841-844
+  s_5a800d5bce0326::t_d3219073230601 344-345
+crates/winc-app/src/app/workspace/global.rs
+  s_5a800d5bce0326::t_0915a01868f8c7 540,542-543
+  s_5a800d5bce0326::t_49ccaa5b4b3909 92-93
+  s_5a800d5bce0326::t_b6c1319a358f0c 528,532-533,545
+  s_5a800d5bce0326::t_fc72d2f9a6f6d7 529,534-539,541,544,546-548
+  s_5a800d5bce0326::t_4f744e6b8a0ed5 185
+crates/winc-keymap/src/action/title.rs
+  s_5a800d5bce0326::t_ce17fda34ef78e 264
+crates/winc-config/src/config/fields.rs
+  s_5a800d5bce0326::t_1318d276fa322f 1211,1213,1215
+  s_5a800d5bce0326::t_7d3e810b332f64 1209-1210,1212,1214,1216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "355b5069963a0944065b32c47112ebbb0e51fc6d",
+  "prompts": {},
+  "sessions": {
+    "s_5a800d5bce0326": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de10ff72-1314-4ffe-ae43-11b1a989764d",
+        "model": "chatgpt/deepseek-v4.1-flash"
+      },
+      "human_author": "dukun <1577057970@qq.com>"
+    }
+  }
+}
