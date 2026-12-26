@@ -15,6 +15,7 @@ crates/winc-i18n/locales/en-US/commands.ftl
 crates/winc-config/src/lib.rs
   s_5a800d5bce0326::t_568505423feda1 26-27
   s_5a800d5bce0326::t_63f024d427211e 24-25
+  s_5a800d5bce0326::t_579d8dd32afb6b 28-30
 crates/winc-i18n/locales/en-US/settings.ftl
   s_5a800d5bce0326::t_de012781204ca0 453-454
 crates/winc-app/src/view/settings.rs
