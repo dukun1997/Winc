@@ -263,6 +263,7 @@ impl Action {
             FilterLines => t!("cmd-filter-lines"),
             FindInFiles => t!("cmd-find-in-files"),
             OpenSearchDialog => t!("cmd-open-search-dialog"),
+            FindRestApi => t!("cmd-find-rest-api"),
             ReplaceInFiles => t!("cmd-replace-in-files"),
             ReplaceAllInFiles => t!("cmd-replace-all-in-files"),
             NextResult => t!("cmd-next-result"),

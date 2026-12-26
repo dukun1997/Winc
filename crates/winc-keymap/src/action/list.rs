@@ -58,6 +58,7 @@ pub const ACTIONS: &[Action] = {
         FilterLines,
         FindInFiles,
         OpenSearchDialog,
+        FindRestApi,
         ReplaceInFiles,
         ReplaceAllInFiles,
         NextResult,

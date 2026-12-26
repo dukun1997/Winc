@@ -47,6 +47,7 @@ impl Setting {
             Setting::AutoPair(pair) => Some(auto_pair_desc(pair)),
             Setting::DropFolder => Some(t!("settings-drop-folder-desc")),
             Setting::FindInFiles => Some(t!("settings-find-in-files-desc")),
+            Setting::RestInclude => Some(t!("settings-files-rest-include-desc")),
             Setting::StickyScroll => Some(t!("settings-sticky-scroll-desc")),
             Setting::VimMode => Some(t!("settings-vim-mode-desc")),
             Setting::VimClipboard => Some(t!("settings-vim-clipboard-desc")),

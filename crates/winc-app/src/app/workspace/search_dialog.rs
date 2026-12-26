@@ -152,6 +152,15 @@ pub(crate) struct DialogParts {
     pub preview: Rect,
 }
 
+/// 接口搜索（见 [`SearchDialog::rest_saved`]）前对话框里的文件过滤条件和显示开关。
+#[derive(Clone, Default, PartialEq, Eq)]
+pub(super) struct RestFilter {
+    mask: String,
+    exclude: String,
+    include_ignored: bool,
+    mask_on: bool,
+}
+
 /// 在文件中查找的对话框的状态；关闭后保留，下次打开沿用位置、大小、查询、选项和结果。
 #[derive(Default)]
 pub struct SearchDialog {
@@ -167,6 +176,8 @@ pub struct SearchDialog {
     pub(crate) include_ignored: bool,
     /// 是否显示并应用文件掩码、「排除」和「搜索被忽略的文件」。
     pub(crate) mask_on: bool,
+    /// 进入接口搜索前的文件过滤条件；为 `Some` 时处于接口搜索范围，按普通方式打开搜索时恢复。
+    rest_saved: Option<RestFilter>,
     /// 搜索范围：整个项目、目录、当前文件或打开的文件。
     pub(crate) scope: SearchScope,
     /// 范围是「目录」时搜索的目录。
@@ -330,6 +341,7 @@ impl App {
     /// 从侧栏的搜索面板打开对话框，带上面板的查询、范围、过滤条件和搜索选项；面板没有查询时与
     /// [`Self::open_search_dialog`] 相同。
     pub(in crate::app) fn open_search_dialog_from_panel(&mut self) {
+        let restored = self.leave_rest_scope();
         let g = &self.panels.global;
         let query = g.query.text().to_owned();
         let include = match g.mask_applied() {
@@ -372,7 +384,7 @@ impl App {
             d.include_ignored = ignored;
         }
         // 查询文字不变时，搜索条件有任何变化也要重新搜索。
-        if moved || before != d.query_of() {
+        if moved || restored || before != d.query_of() {
             d.engine.clear();
         }
         if dir.is_some() {
@@ -387,9 +399,10 @@ impl App {
 
     /// 打开对话框并限定在指定目录 `dir` 中搜索（如文件树右键「在文件夹中查找」）。
     pub(in crate::app) fn open_search_dialog_in_dir(&mut self, dir: PathBuf) {
+        let restored = self.leave_rest_scope();
         let seed = self.files_search_seed();
         let d = &mut self.search_dialog;
-        let moved = d.scope != SearchScope::Directory || d.dir.as_ref() != Some(&dir);
+        let moved = restored || d.scope != SearchScope::Directory || d.dir.as_ref() != Some(&dir);
         d.scope = SearchScope::Directory;
         d.dir = Some(dir);
         if moved {
@@ -400,12 +413,110 @@ impl App {
 
     /// 打开对话框，`seed` 有值时作为查询。
     pub(in crate::app) fn open_search_dialog_with(&mut self, seed: Option<String>) {
+        self.leave_rest_scope();
         self.open_search_dialog_core(seed, false);
+    }
+
+    /// 打开搜索对话框并只搜索 REST 接口文件（默认 `*Api.java`、`*Rest.java`、
+    /// `*Controller.java`，可用 `files.restInclude` 自定义）：范围是整个项目，「包含」填为
+    /// 配置的模式，清掉旧结果重新搜索，焦点放进查询框。没有打开目录时改为在侧栏的搜索面板中
+    /// 应用同样的「包含」。
+    pub(in crate::app) fn open_rest_search(&mut self) {
+        let seed = self.files_search_seed();
+        if self.editor.workspace.is_none() {
+            self.open_rest_search_sidebar(seed);
+            return;
+        }
+        self.enter_rest_scope();
+        self.open_search_dialog_core(seed, false);
+    }
+
+    /// 返回接口搜索在「包含」中填写的文件筛选：项目配置（`.winc/config.json`）的
+    /// `files.restInclude` 优先，其次用户配置，都没有时为
+    /// [`winc_config::DEFAULT_REST_INCLUDE`]。
+    pub(in crate::app) fn rest_include(&mut self) -> String {
+        let project = match self.editor.root().map(Path::to_path_buf) {
+            Some(root) if winc_backend::is_remote(&root) => self.remote_project(&root).cloned(),
+            Some(root) => self.local_project(&root),
+            None => None,
+        };
+        project
+            .and_then(|config| config.files_rest_include)
+            .or_else(|| self.config.files_rest_include.clone())
+            .unwrap_or_else(|| winc_config::DEFAULT_REST_INCLUDE.to_owned())
+    }
+
+    /// 把对话框的搜索条件设为接口搜索：整个项目，只搜索接口文件。
+    fn enter_rest_scope(&mut self) {
+        let include = self.rest_include();
+        let d = &mut self.search_dialog;
+        let before = d.query_of();
+        let moved = d.scope != SearchScope::Project;
+        d.scope = SearchScope::Project;
+        if d.rest_saved.is_none() {
+            d.rest_saved = Some(RestFilter {
+                mask: d.mask.text().to_owned(),
+                exclude: d.exclude.text().to_owned(),
+                include_ignored: d.include_ignored,
+                mask_on: d.mask_on,
+            });
+        }
+        d.mask.set_text(&include);
+        if !d.exclude.text().is_empty() {
+            d.exclude.set_text("");
+        }
+        d.include_ignored = false;
+        d.mask_on = true;
+        if moved || before != d.query_of() {
+            d.engine.clear();
+        }
+    }
+
+    /// 退出接口搜索范围：恢复进入前的「包含」「排除」和显示开关。返回搜索条件是否有变化。
+    fn leave_rest_scope(&mut self) -> bool {
+        let Some(saved) = self.search_dialog.rest_saved.take() else {
+            return false;
+        };
+        let d = &mut self.search_dialog;
+        let before = d.query_of();
+        d.mask.set_text(&saved.mask);
+        d.exclude.set_text(&saved.exclude);
+        d.include_ignored = saved.include_ignored;
+        d.mask_on = saved.mask_on;
+        let changed = before != d.query_of();
+        if changed {
+            d.engine.clear();
+        }
+        changed
+    }
+
+    /// 在没有打开目录时，接口搜索改在侧栏的搜索面板中进行：把「包含」设为接口文件并展开过滤条件。
+    fn open_rest_search_sidebar(&mut self, seed: Option<String>) {
+        let include = self.rest_include();
+        let g = &mut self.panels.global;
+        // 侧栏原有的「包含」不是接口搜索填的，先不保存；接口搜索结束时（见 `open_global_search`）清掉。
+        if g.rest_scope.as_deref() != Some(include.as_str()) || g.include.text() != include {
+            g.include.set_text(&include);
+            g.mask_off = false;
+            g.details_open = true;
+            g.rest_scope = Some(include);
+        }
+        self.show_global_search(false, seed);
+        let current = self.panels.global.current_query();
+        if !self.panels.global.query.text().is_empty()
+            && self.panels.global.engine.query() != Some(&current)
+        {
+            self.global_changed(true);
+        }
     }
 
     fn open_search_dialog_core(&mut self, seed: Option<String>, keep_dir: bool) {
         if self.editor.workspace.is_none() {
+            let restored = self.leave_global_rest_scope();
             self.show_global_search(false, seed);
+            if restored {
+                self.global_changed(true);
+            }
             return;
         }
         // 对话框画在完整引用弹窗上面，弹窗不留在它下面接收滚轮和按键。

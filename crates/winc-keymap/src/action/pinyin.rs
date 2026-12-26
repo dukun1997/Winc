@@ -278,6 +278,7 @@ impl Action {
             FilterLines => "zhixianshipipeidehang zxsppdh",
             FindInFiles => "zaiwenjianzhongchazhao zwjzcz",
             OpenSearchDialog => "zaiwenjianzhongchazhaoduihuakuang zwjzczdhk",
+            FindRestApi => "chazhaojiekoulujing czjklj",
             ReplaceInFiles => "zaiwenjianzhongtihuan zwjzth",
             ReplaceAllInFiles => "zaiwenjianzhongquanbutihuan zwjzqbth",
             NextResult => "xiayigesousuojieguo xygssjg",

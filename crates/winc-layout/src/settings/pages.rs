@@ -389,7 +389,10 @@ impl SettingsPage {
                     t!("settings-group-outline"),
                     vec![S::Outline, S::OutlinePosition],
                 ),
-                group(t!("settings-group-find"), vec![S::FindInFiles]),
+                group(
+                    t!("settings-group-find"),
+                    vec![S::FindInFiles, S::RestInclude],
+                ),
             ],
             SettingsPage::Markdown => vec![
                 group(
@@ -783,6 +786,7 @@ impl Setting {
             | S::FilesExclude
             | S::FilesEncoding
             | S::FilesFallbackEncodings
+            | S::RestInclude
             | S::CompactFolders
             | S::ConfirmDragAndDrop
             | S::CopyPathSeparator

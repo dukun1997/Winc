@@ -249,6 +249,7 @@ impl Action {
             FilterLines => "Show Only Matching Lines",
             FindInFiles => "Find in Files",
             OpenSearchDialog => "Find in Files (Dialog)",
+            FindRestApi => "Find REST API Path",
             ReplaceInFiles => "Replace in Files",
             ReplaceAllInFiles => "Replace All in Files",
             NextResult => "Focus Next Search Result",
@@ -425,6 +426,7 @@ impl Action {
     pub fn aliases(self) -> &'static [&'static str] {
         match self {
             Action::ShowCommands => &["Command Palette", "命令面板"],
+            Action::FindRestApi => &["REST", "REST API", "接口路径", "Spring"],
             _ => &[],
         }
     }

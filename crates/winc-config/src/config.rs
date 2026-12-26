@@ -42,6 +42,8 @@ pub use transfer::{Imported, export_config, import_config};
 pub const NO_TOOL: &str = "";
 /// `lsp.select` 中表示使用项目目录中找到的服务器的值。
 pub const ENVIRONMENT_SELECT: &str = "environment";
+/// 接口搜索（`FindRestApi`）默认搜索的文件名模式，见 [`Config::files_rest_include`]。
+pub const DEFAULT_REST_INCLUDE: &str = "*Api.java, *Rest.java, *Controller.java";
 
 /// 用户配置。
 ///
@@ -585,6 +587,10 @@ pub struct Config {
     pub files_encoding: Option<String>,
     /// 打开非 UTF-8 文件时按顺序尝试无损解码的候选编码列表（`files.fallbackEncodings`）。
     pub files_fallback_encodings: Option<Vec<String>>,
+    /// 接口搜索（`FindRestApi`，`files.restInclude`）在全局搜索「包含」中填写的文件筛选，逗号
+    /// 分隔 glob，写法同全局搜索的「包含」；为 `None` 时使用 [`DEFAULT_REST_INCLUDE`]。项目配置
+    /// 中的值优先于用户配置，都没有时使用默认值。
+    pub files_rest_include: Option<String>,
     /// 保存时是否删除行尾空白（`files.trimTrailingWhitespace`），默认为否；Markdown 文件不删，
     /// `.editorconfig` 写了的以它为准。
     pub files_trim_trailing_whitespace: Option<bool>,

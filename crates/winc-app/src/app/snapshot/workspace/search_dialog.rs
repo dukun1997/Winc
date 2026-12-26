@@ -50,6 +50,159 @@ fn replace_all_in_files_ignores_the_search_dialog() {
     }
 }
 
+/// 没有打开目录时，接口搜索改在侧栏的搜索面板中进行：填入同样的「包含」并展开过滤条件；
+/// 再按普通方式打开搜索时撤掉它。
+#[test]
+fn rest_search_without_workspace_uses_sidebar_and_normal_search_clears_it() {
+    let mut app = blank_app(false);
+    paint(&mut app);
+    assert!(app.run_action(winc_keymap::Action::FindRestApi));
+    assert!(!app.search_dialog.open);
+    assert_eq!(
+        app.panels.global.include.text(),
+        winc_config::DEFAULT_REST_INCLUDE
+    );
+    assert!(app.panels.global.details_open && !app.panels.global.mask_off);
+    assert!(app.panels.global.rest_scope.is_some());
+    assert_eq!(app.focus, Focus::GlobalQuery);
+
+    // 普通方式打开搜索（对话框样式在没有目录时改为侧栏）撤掉接口过滤。
+    app.open_search_dialog();
+    assert_eq!(app.panels.global.include.text(), "");
+    assert!(!app.panels.global.details_open);
+    assert!(app.panels.global.rest_scope.is_none());
+}
+
+/// 接口搜索（`⌘\`）：只搜 `*Api.java`、`*Rest.java`、`*Controller.java`，忽略普通搜索时设的
+/// 过滤条件，之后按普通方式打开搜索时恢复原来的过滤条件。
+#[test]
+fn rest_search_only_matches_rest_controller_files_and_restores_filter() {
+    use crate::app::workspace::search_dialog::SearchScope;
+
+    let dir = search_folder("rest-search-files");
+    let java = dir.join("src/main/java/demo");
+    std::fs::create_dir_all(&java).unwrap();
+    std::fs::write(
+        java.join("IamUserRest.java"),
+        "class IamUserRest {\n    @PostMapping(\"/v1/getInfoForUser\")\n    public void getInfoForUser() {}\n}\n",
+    )
+    .unwrap();
+    std::fs::write(java.join("DemoApi.java"), "// /v1/getInfoForUser\n").unwrap();
+    std::fs::write(java.join("DemoController.java"), "// /v1/getInfoForUser\n").unwrap();
+    std::fs::write(java.join("IamUserRestTest.java"), "// /v1/getInfoForUser\n").unwrap();
+    std::fs::write(dir.join("notes.md"), "/v1/getInfoForUser\n").unwrap();
+
+    let mut app = app_with(&dir, false);
+    paint(&mut app);
+    // 普通搜索里原有的过滤条件。
+    app.search_dialog.mask_on = true;
+    app.search_dialog.mask.set_text("*.md");
+
+    assert!(app.run_action(winc_keymap::Action::FindRestApi));
+    assert!(app.search_dialog.open);
+    assert_eq!(app.search_dialog.scope, SearchScope::Project);
+    assert!(app.search_dialog.mask_on);
+    assert_eq!(
+        app.search_dialog.mask.text(),
+        winc_config::DEFAULT_REST_INCLUDE
+    );
+
+    app.search_dialog.query.set_text("/v1/getInfoForUser");
+    app.search_dialog_changed(true);
+    app.search_dialog.engine.wait();
+    app.poll_search_dialog(Instant::now());
+    let mut paths: Vec<String> = app
+        .search_dialog
+        .engine
+        .results
+        .iter()
+        .map(|f| f.relative.clone())
+        .collect();
+    paths.sort();
+    assert_eq!(
+        paths,
+        [
+            "src/main/java/demo/DemoApi.java",
+            "src/main/java/demo/DemoController.java",
+            "src/main/java/demo/IamUserRest.java",
+        ]
+    );
+    app.close_search_dialog();
+
+    // 再按普通方式打开搜索对话框：恢复原来的文件过滤，并只列出 .md。
+    app.open_search_dialog();
+    app.search_dialog.engine.wait();
+    app.poll_search_dialog(Instant::now());
+    assert_eq!(app.search_dialog.mask.text(), "*.md");
+    assert_eq!(
+        app.collect_engine_lines(&app.search_dialog.engine),
+        "/v1/getInfoForUser"
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// 接口搜索的文件筛选可在用户配置（`files.restInclude`）和项目配置（`.winc/config.json`）中
+/// 自定义，项目配置优先；保存为默认值时写回配置的是「未设置」。
+#[test]
+fn rest_search_include_is_customizable_in_user_and_project_config() {
+    let dir = search_folder("rest-search-custom");
+    let java = dir.join("src/main/java/demo");
+    std::fs::create_dir_all(&java).unwrap();
+    std::fs::write(java.join("OrderWeb.java"), "// /v1/getOrder\n").unwrap();
+    std::fs::write(java.join("OrderRest.java"), "// /v1/getOrder\n").unwrap();
+
+    let mut app = app_with(&dir, false);
+    paint(&mut app);
+    let config_path = dir.join("config.json");
+    app.store.config_path = Some(config_path.clone());
+    app.config.files_rest_include = Some("*.kt, *Web.java".to_owned());
+    assert!(app.run_action(winc_keymap::Action::FindRestApi));
+    assert_eq!(app.search_dialog.mask.text(), "*.kt, *Web.java");
+    app.search_dialog.query.set_text("/v1/getOrder");
+    app.search_dialog_changed(true);
+    app.search_dialog.engine.wait();
+    app.poll_search_dialog(Instant::now());
+    assert_eq!(
+        app.collect_engine_lines(&app.search_dialog.engine),
+        "// /v1/getOrder"
+    );
+    let paths: Vec<&str> = (app.search_dialog.engine.results.iter())
+        .map(|f| f.relative.as_str())
+        .collect();
+    assert_eq!(paths, ["src/main/java/demo/OrderWeb.java"]);
+    app.close_search_dialog();
+
+    // 项目配置优先于用户配置。
+    let project_config = winc_config::project_config_path(&dir);
+    std::fs::create_dir_all(project_config.parent().unwrap()).unwrap();
+    std::fs::write(&project_config, r#"{"files":{"restInclude":"*Rest.java"}}"#).unwrap();
+    assert!(app.run_action(winc_keymap::Action::FindRestApi));
+    assert_eq!(app.search_dialog.mask.text(), "*Rest.java");
+    app.close_search_dialog();
+    std::fs::write(&project_config, "{}").unwrap();
+
+    // 在设置中改为默认值时按「未设置」保存，之后随默认值变化。
+    app.open_settings();
+    app.settings_show_page(SettingsPage::Files);
+    app.settings_start_editing(Setting::RestInclude);
+    assert_eq!(
+        app.settings.editing.as_ref().map(|(_, f)| f.text()),
+        Some("*.kt, *Web.java")
+    );
+    app.edit_field(|field| {
+        let changed = field.text() != winc_config::DEFAULT_REST_INCLUDE;
+        if changed {
+            field.set_text(winc_config::DEFAULT_REST_INCLUDE);
+        }
+        changed
+    });
+    app.settings_commit_field();
+    assert_eq!(app.config.files_rest_include, None);
+    let saved = Config::load_from(&config_path).0;
+    assert_eq!(saved.files_rest_include, None);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// 当前文件查找（含无工作区的未命名文档）可直接停靠到底部「搜索」面板，并支持复制全部匹配行
 /// 与在编辑器中打开结果。
 #[test]

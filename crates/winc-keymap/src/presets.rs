@@ -515,6 +515,7 @@ pub(super) const IDEA: &[PresetRow] = &[
     row(Find, Global, &["cmd+f"], &["ctrl+f"]),
     row(Replace, Global, &["cmd+r"], &["ctrl+r"]),
     row(FindInFiles, Global, &["shift+cmd+f"], &["ctrl+shift+f"]),
+    row(FindRestApi, Global, &["cmd+\\"], &["ctrl+\\"]),
     row(ReplaceInFiles, Global, &["shift+cmd+r"], &["ctrl+shift+r"]),
     row(NextResult, Global, &["alt+cmd+down"], &["ctrl+alt+down"]),
     row(PreviousResult, Global, &["alt+cmd+up"], &["ctrl+alt+up"]),

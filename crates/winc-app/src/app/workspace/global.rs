@@ -91,6 +91,8 @@ pub struct GlobalSearch {
     pub open_only: bool,
     /// 「包含」里的文件掩码是否暂不应用：输入框里的文字保留，再打开即恢复。
     pub mask_off: bool,
+    /// 侧栏处于接口搜索范围：`include` 为接口搜索填写的文件筛选，按普通方式打开搜索时撤掉。
+    pub(crate) rest_scope: Option<String>,
     /// 查找、替换输入框的文字折成的行数。
     pub field_lines: (usize, usize),
     /// 输入框高度的过渡：开始时查找、替换输入框的高度和时钟；不在过渡时为 `None`。
@@ -183,6 +185,7 @@ impl Default for GlobalSearch {
             include_ignored: false,
             open_only: false,
             mask_off: false,
+            rest_scope: None,
             field_lines: (0, 0),
             field_motion: None,
             replace_open: false,
@@ -525,8 +528,27 @@ impl App {
     /// [`Self::files_search_seed`]）。`replace` 为 `true` 时同时展开替换行；此时如果已有查找内容，
     /// 焦点放进替换输入框。没有打开目录时只在打开的文件中搜索。
     pub(in crate::app) fn open_global_search(&mut self, replace: bool) {
+        // 退出接口搜索范围：撤掉接口搜索填的「包含」，避免过滤条件留在普通搜索中。
+        let restored = self.leave_global_rest_scope();
         let seed = self.files_search_seed();
         self.show_global_search(replace, seed);
+        if restored {
+            self.global_changed(true);
+        }
+    }
+
+    /// 退出侧栏的接口搜索范围：撤掉接口搜索填的「包含」并收起过滤条件。返回是否改动了搜索条件。
+    pub(in crate::app) fn leave_global_rest_scope(&mut self) -> bool {
+        let g = &mut self.panels.global;
+        let Some(applied) = g.rest_scope.take() else {
+            return false;
+        };
+        if g.include.text() != applied {
+            return false;
+        }
+        g.include.set_text("");
+        g.details_open = false;
+        true
     }
 
     /// 同 [`Self::open_global_search`]，查找内容换成 `seed`；为 `None` 时沿用上一次的查询并全选。

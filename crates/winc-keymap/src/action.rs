@@ -345,6 +345,8 @@ pub enum Action {
     FilterLines,
     FindInFiles,
     OpenSearchDialog,
+    /// 在文件中查找接口路径：只搜索 `*Api.java`、`*Rest.java`、`*Controller.java`。
+    FindRestApi,
     ReplaceInFiles,
     ReplaceAllInFiles,
     NextResult,
@@ -844,7 +846,10 @@ impl Action {
         let switch = matches!(self, Action::SwitchTab | Action::SwitchTabBack);
         let global_search = matches!(
             self,
-            Action::FindInFiles | Action::OpenSearchDialog | Action::ReplaceInFiles
+            Action::FindInFiles
+                | Action::OpenSearchDialog
+                | Action::FindRestApi
+                | Action::ReplaceInFiles
         );
         self == Action::Paste
             || global_search

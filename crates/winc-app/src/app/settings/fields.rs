@@ -34,6 +34,7 @@ impl App {
             None if setting == Setting::FilesFallbackEncodings => {
                 fallback_encodings_text(&self.config.files_fallback_encodings)
             }
+            None if setting == Setting::RestInclude => self.config.files_rest_include.clone(),
             None if setting.is_plain_text() => plain_text(&mut self.config, setting).clone(),
             None if setting.is_font_weight() => Some(self.setting_value(setting).0),
             None if setting.is_ai_header() => self.ai_header_value(setting),
@@ -49,6 +50,7 @@ impl App {
         };
         let initial = current.as_deref().unwrap_or(match setting {
             Setting::WordSeparators => winc_core::movement::DEFAULT_WORD_SEPARATORS,
+            Setting::RestInclude => winc_config::DEFAULT_REST_INCLUDE,
             _ => "",
         });
         field.set_text(initial);
@@ -214,6 +216,8 @@ impl App {
                 self.set_focus(Focus::Settings);
                 let value = if setting == Setting::WordSeparators
                     && value.as_deref() == Some(winc_core::movement::DEFAULT_WORD_SEPARATORS)
+                    || setting == Setting::RestInclude
+                        && value.as_deref() == Some(winc_config::DEFAULT_REST_INCLUDE)
                 {
                     None
                 } else {
@@ -272,7 +276,7 @@ impl App {
 
 /// 返回照原样保存的一项文本设置在配置中的值：调用模型的接口地址、模型名或推理强度
 /// （见 [`Setting::is_ai_text`]），粘贴图片的目录、文件名（见 [`Setting::is_markdown_image`]），
-/// 终端的启动目录，或单词分隔符。
+/// 终端的启动目录、单词分隔符或接口搜索的文件筛选。
 fn plain_text(config: &mut Config, setting: Setting) -> &mut Option<String> {
     match setting {
         Setting::AiBaseUrl => &mut config.ai_base_url,
@@ -281,6 +285,7 @@ fn plain_text(config: &mut Config, setting: Setting) -> &mut Option<String> {
         Setting::MarkdownImageFolder => &mut config.markdown_image_folder,
         Setting::MarkdownImageName => &mut config.markdown_image_name,
         Setting::TerminalStartFolder => &mut config.terminal_start_folder,
+        Setting::RestInclude => &mut config.files_rest_include,
         _ => &mut config.word_separators,
     }
 }

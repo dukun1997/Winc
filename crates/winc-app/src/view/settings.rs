@@ -1102,6 +1102,10 @@ fn draw_field(app: &mut App, frame: &mut Frame<'_>, row: &SettingRow, clip: Rect
             crate::app::fallback_encodings_text(&app.config.files_fallback_encodings),
             t!("settings-files-fallback-encodings-none"),
         ),
+        Setting::RestInclude => (
+            app.config.files_rest_include.clone(),
+            winc_config::DEFAULT_REST_INCLUDE,
+        ),
         Setting::AiBaseUrl => (
             app.config.ai_base_url.clone(),
             t!("settings-ai-base-url-default"),

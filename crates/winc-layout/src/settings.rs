@@ -458,6 +458,8 @@ pub enum Setting {
     DropFolder,
     /// 「在文件中查找」打开在侧栏还是对话框中。
     FindInFiles,
+    /// 接口搜索只搜哪些文件（`files.restInclude`）。
+    RestInclude,
     /// `git` 程序的路径（`git.path`）；未设置时在 `PATH` 里查找。
     GitPath,
     /// 是否在提交视图中用模型生成提交信息（`git.generateCommitMessage`）。

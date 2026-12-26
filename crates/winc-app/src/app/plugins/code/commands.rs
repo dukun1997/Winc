@@ -163,6 +163,7 @@ const ALLOWED: &[Action] = &[
     Action::FilterLines,
     Action::FindInFiles,
     Action::OpenSearchDialog,
+    Action::FindRestApi,
     Action::ReplaceInFiles,
     Action::CollapseAllFolders,
     Action::ToggleSidebar,

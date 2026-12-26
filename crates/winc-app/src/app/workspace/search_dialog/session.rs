@@ -33,12 +33,18 @@ impl App {
     /// 「搜索」标签的查询和选项；没有这个标签时为 `None`。
     pub(crate) fn search_session(&self) -> Option<AuxSearch> {
         let d = &self.search_dialog;
+        // 处于接口搜索范围时保存进入前的过滤条件，接口搜索填的「包含」不写进现场。
+        let saved = d.rest_saved.as_ref();
+        let text = |current: &str, before: &str| match saved {
+            Some(_) => before.to_owned(),
+            None => current.to_owned(),
+        };
         d.docked.then(|| AuxSearch {
             query: d.query.text().to_owned(),
-            mask: d.mask.text().to_owned(),
-            exclude: d.exclude.text().to_owned(),
-            include_ignored: d.include_ignored,
-            mask_on: d.mask_on,
+            mask: text(d.mask.text(), saved.map_or("", |s| &s.mask)),
+            exclude: text(d.exclude.text(), saved.map_or("", |s| &s.exclude)),
+            include_ignored: saved.map_or(d.include_ignored, |s| s.include_ignored),
+            mask_on: saved.map_or(d.mask_on, |s| s.mask_on),
             in_dir: d.scope == SearchScope::Directory,
             dir: d.dir.clone(),
             case_sensitive: d.case_sensitive,
@@ -65,6 +71,7 @@ impl App {
         d.pins.clear();
         d.sides.clear();
         d.docked = false;
+        d.rest_saved = None;
         let Some(session) = session else {
             return;
         };

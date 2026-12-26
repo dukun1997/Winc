@@ -124,13 +124,18 @@ fn project_configs_accept_format_and_file_settings_and_reject_editor_settings() 
     std::fs::create_dir_all(dir.join(".winc")).unwrap();
     std::fs::write(
         project_config_path(&dir),
-        r#"{"format": {"onSave": false}}"#,
+        r#"{"format": {"onSave": false}, "files": {"restInclude": "*.kt, *Endpoints.java"}}"#,
     )
     .unwrap();
     let (config, problems) = Config::load_project(&dir).unwrap();
+    let config = config.unwrap();
     assert_eq!(
-        (config.unwrap().format_on_save, problems.len()),
-        (Some(false), 0)
+        (
+            config.format_on_save,
+            config.files_rest_include.as_deref(),
+            problems.len()
+        ),
+        (Some(false), Some("*.kt, *Endpoints.java"), 0)
     );
     let _ = std::fs::remove_dir_all(&dir);
 }

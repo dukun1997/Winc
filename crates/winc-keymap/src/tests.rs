@@ -205,6 +205,36 @@ fn jetbrains_import_supports_multi_profile_standalone_xml_and_skipped_list() {
     );
 }
 
+/// 接口搜索在 IDEA 方案中占用 `⌘\`（其他系统 `Ctrl+\`），终端里也能触发；VS Code 方案中同一个键
+/// 仍是「向右拆分」。
+#[test]
+fn find_rest_api_uses_backslash_in_idea_preset_only() {
+    let mac = Custom::default().apply(Preset::Idea, Os::Mac);
+    let key = parse_spec("cmd+\\").unwrap();
+    assert_eq!(
+        lookup(&mac, key.0, None, Context::Editor),
+        Lookup::Run(vec![Action::FindRestApi])
+    );
+    assert_eq!(
+        lookup(&mac, key.0, None, Context::Terminal),
+        Lookup::Run(vec![Action::FindRestApi])
+    );
+    let windows = Custom::default().apply(Preset::Idea, Os::Windows);
+    let key = parse_spec("ctrl+\\").unwrap();
+    assert_eq!(
+        lookup(&windows, key.0, None, Context::Editor),
+        Lookup::Run(vec![Action::FindRestApi])
+    );
+    let vs_mac = Custom::default().apply(Preset::VsCode, Os::Mac);
+    let key = parse_spec("cmd+\\").unwrap();
+    assert_eq!(
+        lookup(&vs_mac, key.0, None, Context::Editor),
+        Lookup::Run(vec![Action::SplitRight])
+    );
+    assert_eq!(Action::FindRestApi.id(), "findRestApi");
+    assert!(Action::FindRestApi.reaches_terminal());
+}
+
 /// 回归 #1771：焦点在终端里时，全局「在文件中查找/替换」快捷键（如 macOS 上的 `Shift+Cmd+F`）
 /// 仍应触发，而文档内查找/替换仍不作用于终端。
 #[test]

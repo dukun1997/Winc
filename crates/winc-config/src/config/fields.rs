@@ -1258,6 +1258,14 @@ pub(super) const FILES: &[Field] = &[
                 .map(string_array_json)
         },
     },
+    Field {
+        key: "restInclude",
+        hint: Hint::String,
+        read: |config, value, name, problems| {
+            config.files_rest_include = read_string(value, name, problems);
+        },
+        write: |config| config.files_rest_include.clone().map(Json::String),
+    },
 ];
 
 /// `format` 一节，用户配置和项目配置共用。
