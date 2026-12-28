@@ -85,6 +85,8 @@ crates/winc-keymap/src/action/title.rs
 crates/winc-config/src/config/fields.rs
   s_5a800d5bce0326::t_1318d276fa322f 1263,1265,1267
   s_5a800d5bce0326::t_7d3e810b332f64 1261-1262,1264,1266,1268
+crates/winc-config/src/lib.rs
+  s_5a800d5bce0326::t_234aa604596931 25-31
 ---
 {
   "schema_version": "authorship/3.0.0",
