@@ -339,18 +339,17 @@ impl App {
         let option = m.alt_key();
         let mods = self.terminal_key_mods(event);
 
-        // 文本框的按键约定只用于主屏上的行编辑：⌘← ⌘→ 到行首行尾，⌘⌫ 删到行首，⌥← ⌥→ 按词
-        // 移动。备用屏上的程序和启用了键盘协议的程序自行解释这些键，按修饰键原样编码。
-        let editing = !modes.has(Modes::ALT_SCREEN) && keyboard == 0;
-        // 其余带 ⌘ 的组合不是快捷键就不发。
+        // 文本框的按键约定：⌘← ⌘→ 到行首行尾，⌘⌫ 删到行首，⌥← ⌥→ 按词移动。
+        //
+        // ⌘ 组合始终按 Ghostty 等终端的默认键位发送控制字符（`text:\x01`、`text:\x05`、
+        // `text:\x15`），不按备用屏或键盘协议区分：备用屏和启用了键盘协议的程序（如 pi、
+        // Claude Code）按 ctrl+a / ctrl+e / ctrl+u 解释这些控制字符；若此时丢掉按键，程序
+        // 收不到任何输入，⌘⌫ 无法删除整行。其余带 ⌘ 的组合不是快捷键就不发。
         if cfg!(target_os = "macos") && m.super_key() {
-            return match &event.logical_key {
-                Key::Named(NamedKey::ArrowLeft) if editing => Some(vec![0x01]),
-                Key::Named(NamedKey::ArrowRight) if editing => Some(vec![0x05]),
-                Key::Named(NamedKey::Backspace) if editing => Some(vec![0x15]),
-                _ => None,
-            };
+            return super_edit_key(&event.logical_key);
         }
+        // 备用屏上的程序和启用了键盘协议的程序自行解释带 ⌥ 的键，按修饰键原样编码。
+        let editing = !modes.has(Modes::ALT_SCREEN) && keyboard == 0;
         if option && !mods.ctrl && editing {
             match &event.logical_key {
                 Key::Named(NamedKey::ArrowLeft) => return Some(b"\x1bb".to_vec()),
@@ -422,6 +421,17 @@ impl App {
     }
 }
 
+/// ⌘ 加方向键或退格在终端中的字节：与 Ghostty 的默认键位（`super+arrow_left=text:\x01` 等）
+/// 一致，始终发送控制字符而不受备用屏、键盘协议影响。
+fn super_edit_key(key: &Key) -> Option<Vec<u8>> {
+    match key {
+        Key::Named(NamedKey::ArrowLeft) => Some(vec![0x01]),
+        Key::Named(NamedKey::ArrowRight) => Some(vec![0x05]),
+        Key::Named(NamedKey::Backspace) => Some(vec![0x15]),
+        _ => None,
+    }
+}
+
 /// ⇧ 加上键上的字符（美式键盘的排法）：Meta 组合要发 `ESC !` 这样的字符时用。
 fn shifted(c: char) -> char {
     const PAIRS: [(char, char); 21] = [
@@ -454,4 +464,28 @@ fn shifted(c: char) -> char {
         .iter()
         .find(|&&(from, _)| from == c)
         .map_or(c, |&(_, to)| to)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn super_edit_keys_send_control_characters() {
+        assert_eq!(
+            super_edit_key(&Key::Named(NamedKey::ArrowLeft)),
+            Some(vec![0x01])
+        );
+        assert_eq!(
+            super_edit_key(&Key::Named(NamedKey::ArrowRight)),
+            Some(vec![0x05])
+        );
+        assert_eq!(
+            super_edit_key(&Key::Named(NamedKey::Backspace)),
+            Some(vec![0x15])
+        );
+        // 其他带 ⌘ 的组合不是终端输入，交给快捷键或不发。
+        assert_eq!(super_edit_key(&Key::Named(NamedKey::Delete)), None);
+        assert_eq!(super_edit_key(&Key::Character("c".into())), None);
+    }
 }
