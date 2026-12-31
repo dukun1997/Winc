@@ -1,0 +1,21 @@
+crates/winc-app/src/app/terminal/keys.rs
+  s_5a800d5bce0326::t_e7f13f6f618c3e 424-434
+  s_5a800d5bce0326::t_88229cec6a3dde 468-491
+  s_5a800d5bce0326::t_691748836c1940 342-347,349,351-352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11cbbe2da8560af16393d31af8c61141315f02eb",
+  "prompts": {},
+  "sessions": {
+    "s_5a800d5bce0326": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de10ff72-1314-4ffe-ae43-11b1a989764d",
+        "model": "unknown"
+      },
+      "human_author": "dukun <1577057970@qq.com>"
+    }
+  }
+}
